@@ -1,4 +1,4 @@
-From abe128dd5c92e2993332608218d9928b354d82e1 Mon Sep 17 00:00:00 2001
+From 1d7d1290e79c8c7eff22d489c53071ec4d387613 Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sat, 17 Oct 2026 23:14:11 +0200
 Subject: [PATCH 2/2] Revert "kernel: Rip out GCC support"
@@ -20,19 +20,19 @@ Change-Id: I100cc51dee2b553c8ade12e7c784b00e57b52110
  2 files changed, 152 insertions(+), 18 deletions(-)
 
 diff --git a/build/tasks/kernel.mk b/build/tasks/kernel.mk
-index 15ce95b7..6a53246c 100644
+index 1697d555..6b9fd2e3 100644
 --- a/build/tasks/kernel.mk
 +++ b/build/tasks/kernel.mk
-@@ -29,6 +29,8 @@
- #                                          Same as TARGET_KERNEL_CONFIG, but paths are specified
- #                                          instead of filenames.
+@@ -31,6 +31,8 @@
+ #   TARGET_KERNEL_KCONFIG_EXT_PREFIX   = Optional, path to the directory where an external
+ #                                          Kconfig.ext is located.
  #
 +#   TARGET_KERNEL_CLANG_COMPILE        = Compile kernel with clang, defaults to true
 +#
  #   BOARD_KERNEL_IMAGE_NAME            = Built image name
  #                                          for ARM use: zImage
  #                                          for ARM64 use: Image.gz
-@@ -252,17 +254,25 @@ endif
+@@ -254,17 +256,25 @@ endif
  ifeq ($(FULL_KERNEL_BUILD),true)
  # Add host bin out dir to path
  PATH_OVERRIDE := PATH=$(KERNEL_BUILD_OUT_PREFIX)$(HOST_OUT_EXECUTABLES):$$PATH
@@ -55,13 +55,13 @@ index 15ce95b7..6a53246c 100644
 +    endif
 +    PATH_OVERRIDE += PATH=$(TARGET_KERNEL_CLANG_PATH)/bin:$$PATH
 +    ifeq ($(KERNEL_CC),)
-+        KERNEL_CC := CC="$(KERNEL_CC_WRAPPER) clang" LD=ld.lld
++        KERNEL_CC := CC="$(CCACHE_BIN) clang" LD=ld.lld
 +    endif
  endif
 -PATH_OVERRIDE += LD_LIBRARY_PATH=$(TARGET_KERNEL_CLANG_PATH)/lib64:$$LD_LIBRARY_PATH
 -PATH_OVERRIDE += PATH=$(TARGET_KERNEL_CLANG_PATH)/bin:$$PATH
 -ifeq ($(KERNEL_CC),)
--    KERNEL_CC := CC="$(KERNEL_CC_WRAPPER) clang" LD=ld.lld
+-    KERNEL_CC := CC="$(CCACHE_BIN) clang" LD=ld.lld
 +
 +ifneq ($(KERNEL_NO_GCC), true)
 +    PATH_OVERRIDE += PATH=$(KERNEL_TOOLCHAIN_PATH_gcc):$$PATH
@@ -69,7 +69,7 @@ index 15ce95b7..6a53246c 100644
  
  # System tools are no longer allowed on 10+
 diff --git a/config/BoardConfigKernel.mk b/config/BoardConfigKernel.mk
-index ca1a52ad..54276dde 100644
+index e47be972..b2c40c01 100644
 --- a/config/BoardConfigKernel.mk
 +++ b/config/BoardConfigKernel.mk
 @@ -21,7 +21,12 @@
@@ -107,9 +107,9 @@ index ca1a52ad..54276dde 100644
 +#                                          TARGET_KERNEL_CROSS_COMPILE_PREFIX
 +#                                          is in PATH
  #   USE_CCACHE                         = Enable ccache (global Android flag)
- #   USE_RBE                            = Enable RBE (global Android flag)
  
-@@ -78,6 +92,13 @@ KERNEL_VERSION := $(shell grep -s "^VERSION = " $(TARGET_KERNEL_SOURCE)/Makefile
+ include vendor/lineage/build/core/utils.mk
+@@ -77,6 +91,13 @@ KERNEL_VERSION := $(shell grep -s "^VERSION = " $(TARGET_KERNEL_SOURCE)/Makefile
  KERNEL_PATCHLEVEL := $(shell grep -s "^PATCHLEVEL = " $(TARGET_KERNEL_SOURCE)/Makefile | awk '{ print $$3 }')
  TARGET_KERNEL_VERSION ?= $(shell echo $(KERNEL_VERSION)"."$(KERNEL_PATCHLEVEL))
  
@@ -123,7 +123,7 @@ index ca1a52ad..54276dde 100644
  # 6.11+ can no longer use aosp glibc sysroot headers (too old)
  ifneq ($(KERNEL_VERSION),)
      ifeq ($(call is-version-greater-or-equal,$(TARGET_KERNEL_VERSION),6.11),true)
-@@ -85,6 +106,10 @@ ifneq ($(KERNEL_VERSION),)
+@@ -84,6 +105,10 @@ ifneq ($(KERNEL_VERSION),)
      endif
  endif
  
@@ -134,7 +134,7 @@ index ca1a52ad..54276dde 100644
  ifneq ($(TARGET_KERNEL_CLANG_VERSION),)
      KERNEL_CLANG_VERSION := clang-$(TARGET_KERNEL_CLANG_VERSION)
  else
-@@ -153,16 +178,111 @@ KERNEL_MAKE_FLAGS += -j$(shell getconf _NPROCESSORS_ONLN)
+@@ -128,16 +153,111 @@ KERNEL_MAKE_FLAGS += -j$(shell getconf _NPROCESSORS_ONLN)
  TOOLS_PATH_OVERRIDE := \
      HIP_PATH=none PERL5LIB=$(BUILD_TOP)/prebuilts/tools-lineage/common/perl-base
  
@@ -253,7 +253,7 @@ index ca1a52ad..54276dde 100644
  
  # Set DTBO image locations so the build system knows to build them
  ifneq (,$(filter true, $(TARGET_NEEDS_DTBOIMAGE) $(BOARD_KERNEL_SEPARATED_DTBO)))
-@@ -182,7 +302,11 @@ TARGET_KERNEL_EXT_MODULES ?=
+@@ -157,7 +277,11 @@ TARGET_KERNEL_EXT_MODULES ?=
  KERNEL_MAKE_CMD := $(BUILD_TOP)/prebuilts/build-tools/$(HOST_PREBUILT_TAG)/bin/make
  
  # Use LLVM's substitutes for GNU binutils
