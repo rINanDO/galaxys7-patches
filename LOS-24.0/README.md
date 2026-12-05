@@ -45,6 +45,43 @@ Your build will be put (after many hours) in:
 
 `~/android/system/out/target/product/herolte`
 
+## Publishing a build as an OTA update
+
+The Updater app in Settings → System → System updates reads its list of
+builds from `ota/herolte.json` in this repository (the
+`updater_server_url` overlay in `device/samsung/herolte`). It offers a
+build when its `type` matches the installed one (`UNOFFICIAL`) and its
+`datetime` is newer than the installed build's `ro.build.date.utc`. It
+downloads the zip and reboots into recovery, which installs it.
+
+To publish a build, add its changelog entry to this README first, then:
+
+```bash
+patches/galaxys7-patches/LOS-24.0/ota/publish-ota.py \
+    out/target/product/herolte/lineage-24.0-<date>-UNOFFICIAL-herolte.zip
+```
+
+The script creates the GitHub release `lineage-24.0-<date>` and uploads
+the zip. The release notes list the changelog entries of all builds
+since the previous release, grouped by topic (the text before the first
+colon of each entry, like `Kernel`), followed by an install note and the
+zip's sha256. A file `ota/notes/<date>.md` replaces the list for that
+release; the first release uses one to summarize the whole port. The
+script then adds the build to `ota/herolte.json` and commits and pushes
+that file. A second build of the same day replaces the zip in its
+release. It refuses a zip whose build date doesn't match its name: the
+older zip names in `out/` are hard links to the newest build.
+`--dry-run` shows what it would do. It takes the GitHub token from git's
+credential store.
+
+Notes:
+
+- Builds before the first release still ask an old LineageOS 21.0 OTA
+  server. The first release has to be installed by hand in TWRP.
+- `bootable_recovery` 0003 makes uncrypt also write the recovery
+  arguments to `/cache/recovery/command`, so a TWRP that doesn't read the
+  misc partition still installs the downloaded update.
+
 ## Cleaning up
 
 To return the tree to plain LineageOS 24.0, without any local manifest or
@@ -219,3 +256,8 @@ Have fun!
 
 These patches were last tested on:
 15 oct 2026.
+
+## Changelog
+
+The changes and fixes in each build, newest first. Each build is named
+after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
