@@ -288,6 +288,17 @@ These patches were last tested on:
 The changes and fixes in each build, newest first. Each build is named
 after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
 
+### 20261206 (6 December 2026)
+
+- Data usage per app: Settings shows how much mobile data and Wi-Fi each
+  app uses, counted by the kernel's `xt_qtaguid` instead of BPF.
+- Background network restrictions work: turning off an app's background
+  data, Data Saver, Doze and app standby now cut apps off from the
+  network, so apps no longer keep syncing over Wi-Fi while the phone is
+  idle, which drained the battery.
+- DNS lookups of apps that are blocked fail right away instead of waiting
+  for a timeout.
+
 ### 20261205 (5 December 2026)
 
 - First release, with OTA updates: Settings → System → System updates
