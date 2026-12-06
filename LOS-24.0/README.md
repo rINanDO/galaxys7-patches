@@ -304,6 +304,8 @@ after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
 - Under heavy memory pressure, the low-memory killer backs off once no
   background app is left to kill, instead of retrying hundreds of times
   a second and using CPU while the phone is already short on memory.
+- No more echo for the other caller at high in-call volume: the earpiece
+  is less loud on HD voice calls, so the echo canceller can keep up.
 
 ### 20261205 (5 December 2026)
 
