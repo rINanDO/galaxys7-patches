@@ -247,7 +247,10 @@ live in:
   It also reverts `Remove pidfd_supported check`, because 3.18 has no
   `pidfd_open` and every process registration failed, and stops
   requiring `RssAnon` (Linux 4.5+) in `/proc/<pid>/status`, which made
-  `lmkd` skip every kill candidate.
+  `lmkd` skip every kill candidate. Without PSI, vmpressure events keep
+  coming hundreds of times a second while memory is low, so once nothing
+  is left to kill, `lmkd` backs off (50 ms, doubling up to 500 ms) instead
+  of retrying on every event.
   `system_core` also retries the cpuset cgroup mount without
   `cpuset_v2_mode` (Linux 4.17+), which this kernel rejects.
 - **ION** (`system_sepolicy`): the camera, gralloc, hwcomposer and codec

@@ -1,0 +1,108 @@
+From 9760a60a77a036d590c5e23a62d699b0cb73f334 Mon Sep 17 00:00:00 2001
+From: Dominggoes Isakh <drjisakh@gmail.com>
+Date: Sun, 6 Dec 2026 12:02:15 +0100
+Subject: [PATCH] lmkd: Back off after failed kills without PSI
+
+Without PSI, the kernel's vmpressure events keep arriving hundreds of
+times a second while memory is low. Once every cached app is killed,
+each of them parses meminfo and zoneinfo and walks the process lists
+only to find nothing to kill again: a memory-pressure test showed up to
+450 failed kill attempts a second, burning CPU while the phone is
+already struggling.
+
+After a kill attempt that frees nothing, ignore pressure events for
+50 ms, doubling after every further failure up to 500 ms. A successful
+kill or the end of the memory pressure resets the backoff.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01G5iyKS6HLKv7fpZZf1pvxH
+Change-Id: I2cfcb009185d83e02228f5d9d8a86393c4417297
+---
+ lmkd.cpp | 36 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
+
+diff --git a/lmkd.cpp b/lmkd.cpp
+index 545bbfa..bc9d1de 100644
+--- a/lmkd.cpp
++++ b/lmkd.cpp
+@@ -127,6 +127,15 @@
+ 
+ #define FAIL_REPORT_RLIMIT_MS 1000
+ 
++/*
++ * Without PSI, vmpressure events keep arriving hundreds of times a second while memory is
++ * low. When a kill attempt finds nothing to kill, ignore events for a while before trying
++ * again: start with FAIL_BACKOFF_MIN_MS and double it after every further failure, up to
++ * FAIL_BACKOFF_MAX_MS. A successful kill or the end of the memory pressure resets it.
++ */
++#define FAIL_BACKOFF_MIN_MS 50
++#define FAIL_BACKOFF_MAX_MS 500
++
+ /*
+  * System property defaults
+  */
+@@ -3237,6 +3246,9 @@ static void mp_event_common(int data, uint32_t events, struct polling_params *po
+     struct zoneinfo zi;
+     struct timespec curr_tm;
+     static unsigned long kill_skip_count = 0;
++    static struct timespec fail_backoff_tm;
++    static long fail_backoff_ms = 0;
++    static unsigned long backoff_skip_count = 0;
+     enum vmpressure_level level = (enum vmpressure_level)data;
+     long other_free = 0, other_file = 0;
+     int min_score_adj;
+@@ -3321,6 +3333,14 @@ static void mp_event_common(int data, uint32_t events, struct polling_params *po
+         kill_skip_count = 0;
+     }
+ 
++    /* The last kill attempt found nothing to kill: back off before trying again */
++    if (fail_backoff_ms > 0 &&
++        get_time_diff_ms(&fail_backoff_tm, &curr_tm) < fail_backoff_ms) {
++        backoff_skip_count++;
++        wi.skipped_wakeups++;
++        return;
++    }
++
+     if (meminfo_parse(&mi) < 0 || zoneinfo_parse(&zi) < 0) {
+         ALOGE("Failed to get free memory!");
+         return;
+@@ -3347,6 +3367,8 @@ static void mp_event_common(int data, uint32_t events, struct polling_params *po
+         }
+ 
+         if (min_score_adj == OOM_SCORE_ADJ_MAX + 1) {
++            /* Memory pressure is over: the next failed kill starts a new backoff */
++            fail_backoff_ms = 0;
+             if (debug_process_killing && lowmem_targets_size) {
+                 ALOGI("Ignore %s memory pressure event "
+                       "(free memory=%ldkB, cache=%ldkB, limit=%ldkB)",
+@@ -3441,6 +3463,14 @@ do_kill:
+             lmkd_no_kill_candidates_hook();
+         }
+ 
++        if (pages_freed == 0) {
++            fail_backoff_tm = curr_tm;
++            fail_backoff_ms = fail_backoff_ms > 0 ?
++                    std::min(fail_backoff_ms * 2, (long)FAIL_BACKOFF_MAX_MS) : FAIL_BACKOFF_MIN_MS;
++        } else {
++            fail_backoff_ms = 0;
++        }
++
+         if (pages_freed == 0) {
+             /* Rate limit kill reports when nothing was reclaimed */
+             if (get_time_diff_ms(&last_report_tm, &curr_tm) < FAIL_REPORT_RLIMIT_MS) {
+@@ -3466,6 +3496,12 @@ do_kill:
+             report_skip_count = 0;
+         }
+ 
++        if (backoff_skip_count > 0) {
++            ALOGI("%lu memory pressure events were skipped while backing off after failed kills",
++                  backoff_skip_count);
++            backoff_skip_count = 0;
++        }
++
+         last_report_tm = curr_tm;
+     }
+     if (is_waiting_for_kill()) {
+-- 
+2.51.0
+
