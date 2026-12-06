@@ -1,5 +1,21 @@
 [
   {
+    "datetime": 1796560768,
+    "type": "UNOFFICIAL",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261206-UNOFFICIAL-herolte.zip",
+        "os_patch_level": "2026-11-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "metadata:69:377,metadata.pb:514:314",
+        "sha256": "d968e2940ab4a162e4d85362dd906b7fc70b082d6c9a64545ca9e11ead9515b3",
+        "size": 1034250172,
+        "url": "https://github.com/rINanDO/galaxys7-patches/releases/download/lineage-24.0-20261206/lineage-24.0-20261206-UNOFFICIAL-herolte.zip"
+      }
+    ]
+  },
+  {
     "datetime": 1796472466,
     "type": "UNOFFICIAL",
     "version": "24.0",
