@@ -301,6 +301,9 @@ after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
   idle, which drained the battery.
 - DNS lookups of apps that are blocked fail right away instead of waiting
   for a timeout.
+- Under heavy memory pressure, the low-memory killer backs off once no
+  background app is left to kill, instead of retrying hundreds of times
+  a second and using CPU while the phone is already short on memory.
 
 ### 20261205 (5 December 2026)
 
