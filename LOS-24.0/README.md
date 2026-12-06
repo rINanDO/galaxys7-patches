@@ -255,9 +255,17 @@ HeroLTE's own small, unrelated `frameworks_av` patch (a custom
 Have fun!
 
 These patches were last tested on:
-15 oct 2026.
+6 dec 2026.
 
 ## Changelog
 
 The changes and fixes in each build, newest first. Each build is named
 after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
+
+### 20261205 (5 December 2026)
+
+- First release, with OTA updates: Settings → System → System updates
+  finds new builds in this repository's GitHub releases, and "Recent
+  changes" and "View downloads" open those releases. Install this build
+  by hand in TWRP once; later builds install from the Updater.
+- Sources: synced to the LineageOS 24.0 tree of 5 December 2026.
