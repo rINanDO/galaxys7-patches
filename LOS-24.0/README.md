@@ -162,6 +162,32 @@ live in:
   directories) instead of crashing or failing to boot. This is the same
   class of fix gts210wifi needed, and was reused directly here since it's
   the identical upstream `system/bpf` et al. code.
+- **Background network restrictions and traffic stats without BPF**
+  (`system_netd` 0004, `packages_modules_Connectivity` 0014,
+  `packages_modules_DnsResolver` 0002, and the `universal8890-common`
+  device tree): Doze, App Standby, Android 16's background restriction and
+  LineageOS's per-app network switch are BPF firewall chains, which did
+  nothing on this kernel, so apps kept their network with the screen off
+  and in the background. netd builds them as iptables chains again, as on
+  Android 12 (`fw_dozable`, `fw_standby`, `fw_background`,
+  `fw_restricted`, ..., each with an `_in` chain for incoming packets).
+  Without BPF, Connectivity keeps its configuration, UID owner and data
+  saver maps in memory, so blocked reasons, the blocked status apps are
+  told and closing the sockets of a blocked app (the kernel's
+  `SOCK_DESTROY`) work as with BPF, and it sends every firewall change on
+  to netd. The owner match comes from the kernel's `xt_qtaguid`; as with
+  BPF, incoming packets are only dropped when they belong to a socket of a
+  blocked app. The DNS resolver refuses the lookups of a blocked app at
+  once, through a new `is_uid_blocked` callback into netd's firewall.
+  Traffic is counted per app and per interface by `xt_qtaguid` again, as
+  up to Android 9, so Settings shows data usage: netd adds the
+  `-m owner --socket-exists` tracking rules (the BPF accounting rules
+  used `xt_bpf` and failed to load), and Connectivity reads
+  `/proc/net/xt_qtaguid/stats` and `iface_stat_fmt`, also for
+  `TrafficStats`, with foreground traffic in its own counter set.
+  `init.samsungexynos8890.rc` gives the qtaguid files the groups qtaguid
+  checks (`net_bw_stats`, `net_bw_acct`), and system_server may write the
+  `ctrl` file.
 - **cgroup v1-only kernel** (`system_core`, `frameworks_base`,
   `system_zygote`): the kernel predates cgroup v2 (`libprocessgroup`'s
   default since recent AOSP), so these revert the v2-only switch and make

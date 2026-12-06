@@ -1,4 +1,4 @@
-From f28cdef134c8094c6c932b54e388c2632ea49a59 Mon Sep 17 00:00:00 2001
+From 2185113b3704ade56299c023b712659f78581707 Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sun, 18 Oct 2026 13:07:07 +0200
 Subject: [PATCH] universal8890-common: Build the kernel with host GCC 13
