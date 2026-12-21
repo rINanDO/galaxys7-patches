@@ -199,6 +199,14 @@ live in:
   (Chrome/WebView) aborts: Chrome can't load pages and all app launches stall
   for about 90 s while system_server retries. It also logs Rust panics to
   logcat, since `zygote_next`'s stderr goes to /dev/null.
+- **Leftover app zygotes** (`system_core` 0007): without cgroup v2,
+  `killProcessGroup()` only signals the process group. App zygotes, the
+  helper processes that apps such as Netflix use, stay in the zygote's
+  group, so each one was left behind until the next reboot when its app
+  closed. They are now signalled directly.
+- **Settings started at every battery percent** (`frameworks_base` 0007):
+  the battery level broadcast started the Settings process each time,
+  which ignores it unless the battery is charged.
 - **Pre-5.11 kernel syscalls** (`bionic`, `art`, `external_perfetto`,
   `frameworks_native`): `memfd_create()` version checks, `epoll_pwait2`
   (added in Linux 5.11, returns `ENOSYS` on this kernel and breaks
