@@ -1,4 +1,4 @@
-From b961fb42bac691e33bc3c10247c67d5bff6f430b Mon Sep 17 00:00:00 2001
+From 67eb965b8f7675aed88a74a88a011df11c3a6421 Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sat, 17 Oct 2026 18:00:19 +0200
 Subject: [PATCH 1/7] arm64: spinlock: Use register operand for ticket

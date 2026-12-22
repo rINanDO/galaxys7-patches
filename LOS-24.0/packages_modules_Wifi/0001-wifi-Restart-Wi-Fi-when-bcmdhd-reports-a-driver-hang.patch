@@ -1,0 +1,62 @@
+From 7433c212dee1febdeb87e0bf68bef083873bebea Mon Sep 17 00:00:00 2001
+From: Dominggoes Isakh <drjisakh@gmail.com>
+Date: Tue, 22 Dec 2026 12:05:41 +0100
+Subject: [PATCH] wifi: Restart Wi-Fi when bcmdhd reports a driver hang
+
+Broadcom's bcmdhd reports a firmware trap, a command timeout or a lost
+PCIe link as a disconnect with a reason code of 0x8000 or above
+(HANG_REASON_*). The framework maps it to an unknown reason and keeps
+scanning on a dead chip, so Wi-Fi stays down until the user toggles it.
+Devices whose legacy Wi-Fi HAL predates subsystem restart never send
+onSubsystemRestart either.
+
+Trigger SelfRecovery with REASON_WIFINATIVE_FAILURE for such reasons,
+which restarts the Wi-Fi stack and is limited to
+config_wifiMaxNativeFailureSelfRecoveryPerHour restarts per hour.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01G5iyKS6HLKv7fpZZf1pvxH
+Change-Id: I721b2ed4b2274fcbdeebb0cc3adb2c573ed07da4
+---
+ .../SupplicantStaIfaceCallbackAidlImpl.java    | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/service/java/com/android/server/wifi/SupplicantStaIfaceCallbackAidlImpl.java b/service/java/com/android/server/wifi/SupplicantStaIfaceCallbackAidlImpl.java
+index c536491f26..7d3d33fe53 100644
+--- a/service/java/com/android/server/wifi/SupplicantStaIfaceCallbackAidlImpl.java
++++ b/service/java/com/android/server/wifi/SupplicantStaIfaceCallbackAidlImpl.java
+@@ -336,6 +336,15 @@ class SupplicantStaIfaceCallbackAidlImpl extends ISupplicantStaIfaceCallback.Stu
+                         + " locallyGenerated=" + locallyGenerated
+                         + " reasonCode=" + halReasonCode);
+             }
++            if (isDriverHangReason(locallyGenerated, halReasonCode)) {
++                // The driver reports a firmware crash or a dead bus as a
++                // disconnect. Without a HAL that turns it into a subsystem
++                // restart, the chip stays unusable until Wi-Fi is toggled.
++                Log.e(TAG, "Driver hang reported (reason 0x"
++                        + Integer.toHexString(halReasonCode) + "), restarting Wi-Fi");
++                mEventHandler.post(() -> WifiInjector.getInstance().getSelfRecovery()
++                        .trigger(SelfRecovery.REASON_WIFINATIVE_FAILURE));
++            }
+             int reasonCode = halToFrameworkReasonCode(halReasonCode);
+             WifiConfiguration curConfiguration =
+                     mStaIfaceHal.getCurrentNetworkLocalConfig(mIfaceName);
+@@ -366,6 +375,15 @@ class SupplicantStaIfaceCallbackAidlImpl extends ISupplicantStaIfaceCallback.Stu
+         }
+     }
+ 
++    /**
++     * Broadcom's bcmdhd sends a driver hang as a disconnect with a reason code
++     * of 0x8000 or above (HANG_REASON_*, e.g. 0x8002 for a firmware trap). Real
++     * 802.11 reason codes are far below that.
++     */
++    private static boolean isDriverHangReason(boolean locallyGenerated, int halReasonCode) {
++        return !locallyGenerated && halReasonCode >= 0x8000 && halReasonCode < 0x9000;
++    }
++
+     private void handleAssocRejectEvent(AssocRejectEventInfo assocRejectInfo) {
+         boolean isWrongPwd = false;
+         WifiConfiguration curConfiguration = mStaIfaceHal.getCurrentNetworkLocalConfig(mIfaceName);
+-- 
+2.51.0
+

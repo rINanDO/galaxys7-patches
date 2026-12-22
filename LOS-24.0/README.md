@@ -199,6 +199,14 @@ live in:
   (Chrome/WebView) aborts: Chrome can't load pages and all app launches stall
   for about 90 s while system_server retries. It also logs Rust panics to
   logcat, since `zygote_next`'s stderr goes to /dev/null.
+- **Wi-Fi driver hangs** (`packages_modules_Wifi`): bcmdhd reports a
+  firmware crash, a command timeout or a lost PCIe link as a disconnect
+  with a reason code of 0x8000 or above. The Samsung Wi-Fi HAL is too old
+  to turn that into a subsystem restart, so Wi-Fi stayed down until it was
+  toggled by hand. The framework now restarts Wi-Fi itself on such a
+  reason, at most twice an hour. The kernel also builds the driver's
+  scheduled scan (`WL_SCHED_SCAN`), which Android needs for PNO, the scan
+  that finds known networks while the screen is off.
 - **Leftover app zygotes** (`system_core` 0007): without cgroup v2,
   `killProcessGroup()` only signals the process group. App zygotes, the
   helper processes that apps such as Netflix use, stay in the zygote's

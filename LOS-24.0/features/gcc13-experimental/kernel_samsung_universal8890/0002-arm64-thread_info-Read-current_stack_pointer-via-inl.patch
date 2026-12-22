@@ -1,4 +1,4 @@
-From f2bc73f7bf18d5ef62bd34b3b674c6162cf797d7 Mon Sep 17 00:00:00 2001
+From 5d5f7b86586c269fd33bc514c3fed283d743bf21 Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sat, 17 Oct 2026 18:00:19 +0200
 Subject: [PATCH 2/7] arm64: thread_info: Read current_stack_pointer via inline

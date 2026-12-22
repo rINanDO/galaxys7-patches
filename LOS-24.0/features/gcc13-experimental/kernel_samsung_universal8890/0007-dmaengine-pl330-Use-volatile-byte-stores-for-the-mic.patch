@@ -1,4 +1,4 @@
-From cec00329089bba08d8b45228ee64ac0183c3923e Mon Sep 17 00:00:00 2001
+From f7576e9cd0661695b7703334c7767e6d1235f39d Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sun, 18 Oct 2026 17:31:14 +0200
 Subject: [PATCH 7/7] dmaengine: pl330: Use volatile byte stores for the

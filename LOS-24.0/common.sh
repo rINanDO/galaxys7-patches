@@ -28,6 +28,7 @@ PATCHED_REPOS=(
     "packages/modules/Connectivity    packages_modules_Connectivity"
     "packages/modules/DnsResolver     packages_modules_DnsResolver"
     "packages/modules/NetworkStack    packages_modules_NetworkStack"
+    "packages/modules/Wifi            packages_modules_Wifi"
     "prebuilts/build-tools            prebuilts_build-tools"
     "system/bpf                       system_bpf"
     "system/core                      system_core"
