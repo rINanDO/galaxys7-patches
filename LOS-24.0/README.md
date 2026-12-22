@@ -299,6 +299,18 @@ These patches were last tested on:
 The changes and fixes in each build, newest first. Each build is named
 after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
 
+### 20261222 (22 December 2026)
+
+- System: fixed a freeze that could happen after a day or two of use,
+  often while charging or in a pocket: the phone stopped responding, got
+  hot and drained its battery until it was restarted by hand. If the
+  kernel does get stuck in a similar way, the phone now restarts by
+  itself after 5 seconds.
+- Memory: apps such as Netflix no longer leave helper processes behind
+  when they close. Each one stayed in memory until the next restart.
+- Battery: Settings is no longer started at every battery percent.
+- Sources: synced to the LineageOS 24.0 tree of 21 December 2026.
+
 ### 20261206 (6 December 2026)
 
 - Network: Settings shows how much mobile data and Wi-Fi each app uses,

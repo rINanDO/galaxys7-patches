@@ -1,4 +1,4 @@
-From 4c72b659c187c540d7f229fcd110809815052844 Mon Sep 17 00:00:00 2001
+From 26cfa9eebeb02f9b7b01af8da3cdd651c1479ef8 Mon Sep 17 00:00:00 2001
 From: Dominggoes Isakh <drjisakh@gmail.com>
 Date: Sat, 17 Oct 2026 18:00:19 +0200
 Subject: [PATCH 3/7] arm64: mm: proc: Use string section flags for .text.init
