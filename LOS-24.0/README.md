@@ -317,6 +317,12 @@ after its zip, `lineage-24.0-<date>-UNOFFICIAL-herolte.zip`.
 - Memory: apps such as Netflix no longer leave helper processes behind
   when they close. Each one stayed in memory until the next restart.
 - Battery: Settings is no longer started at every battery percent.
+- Wi-Fi: Wi-Fi recovers by itself within seconds when the Wi-Fi chip's
+  firmware crashes or stops responding. Before, Wi-Fi stayed disconnected,
+  and the phone couldn't sleep, until Wi-Fi was turned off and on.
+- Wi-Fi: with the screen off, the phone reconnects to a known network
+  after any disconnect, for example after a router restart. Before, it
+  stayed off Wi-Fi until the screen was turned on.
 - Sources: synced to the LineageOS 24.0 tree of 21 December 2026.
 
 ### 20261206 (6 December 2026)
